@@ -1,0 +1,94 @@
+@page
+@model Runtag.Pages.Admin.IndexModel
+@{
+    Layout = "~/Pages/Shared/_Layout.Dashboard.cshtml";
+    ViewData["Title"] = "Admin Dashboard";
+    ViewData["HeaderTitle"] = "Admin Dashboard";
+    ViewData["UserRoleLabel"] = "Admin";
+}
+
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-6 col-lg-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Total Active Users</div>
+                    <div class="fs-4 fw-semibold">@Model.TotalActiveUsers</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Total Purchases</div>
+                    <div class="fs-4 fw-semibold">@Model.TotalPurchases</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Total Events</div>
+                    <div class="fs-4 fw-semibold">@Model.TotalEvents</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="text-muted small">Total Photos</div>
+                    <div class="fs-4 fw-semibold">@Model.TotalPhotos</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white border-0 fw-semibold">Events by Photos</div>
+                <div class="card-body">
+                    @if (Model.EventImageCounts?.Any() == true)
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var e in Model.EventImageCounts!)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>@e.EventName</span>
+                                    <span class="badge text-bg-primary rounded-pill">@e.PhotoCount</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0 small">No events yet.</p>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white border-0 fw-semibold">Queues / Background Jobs</div>
+                <div class="card-body">
+                    @if (Model.QueueMetrics?.Any() == true)
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var q in Model.QueueMetrics!)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>@q.QueueName</span>
+                                    <span class="badge text-bg-secondary rounded-pill">@q.PendingJobs pending / @q.FailedJobs failed</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0 small">No queue metrics available.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

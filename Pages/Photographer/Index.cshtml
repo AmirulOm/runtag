@@ -1,0 +1,120 @@
+@page
+@model Runtag.Pages.Photographer.IndexModel
+@{
+    Layout = "~/Pages/Shared/_Layout.Dashboard.cshtml";
+    ViewData["Title"] = "Photographer Dashboard";
+    ViewData["HeaderTitle"] = "Photographer Dashboard";
+}
+
+<div class="row g-3">
+    <div class="col-12 col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Active Events</h5>
+                <p class="text-muted small mb-1">Events you are currently shooting.</p>
+                <ul class="list-unstyled mb-0">
+                    @if (Model.ViewModel.ActiveEvents.Any())
+                    {
+                        foreach (var ev in Model.ViewModel.ActiveEvents)
+                        {
+                            <li class="mb-2 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold">@ev.Name</div>
+                                    <div class="small text-muted">@ev.Date?.ToString("dd MMM yyyy")</div>
+                                </div>
+                                <span class="badge bg-primary">@ev.PhotoCount photos</span>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <li class="text-muted small">No active events yet.</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Photo Processing</h5>
+                <div class="d-flex flex-column gap-1">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Total Photos</span>
+                        <span class="fw-semibold">@Model.ViewModel.PhotoStats.TotalPhotos</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Processed</span>
+                        <span class="fw-semibold text-success">@Model.ViewModel.PhotoStats.ProcessedPhotos</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Failed</span>
+                        <span class="fw-semibold text-danger">@Model.ViewModel.PhotoStats.FailedPhotos</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Sales Summary</h5>
+                <div class="mb-2">
+                    <span class="text-muted small">Total Revenue</span>
+                    <div class="fs-5 fw-bold">@Model.ViewModel.Sales.TotalRevenueCents / 100.0M @Model.ViewModel.Sales.Currency</div>
+                </div>
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted">Pending Payout</span>
+                    <span class="fw-semibold">@Model.ViewModel.Sales.PendingPayoutCents / 100.0M @Model.ViewModel.Sales.Currency</span>
+                </div>
+                <div class="d-flex justify-content-between small">
+                    <span class="text-muted">Total Orders</span>
+                    <span class="fw-semibold">@Model.ViewModel.Sales.TotalOrders</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mt-3">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">Recent Orders</h5>
+                    <a asp-page="/Photographer/Orders/Index" class="btn btn-sm btn-outline-primary">View all</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th scope="col">Order ID</th>
+                            <th scope="col">Created At</th>
+                            <th scope="col" class="text-end">Your Share</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @if (Model.ViewModel.RecentOrders.Any())
+                        {
+                            foreach (var order in Model.ViewModel.RecentOrders)
+                            {
+                                <tr>
+                                    <td>@order.OrderId</td>
+                                    <td>@order.CreatedAt.ToString("dd MMM yyyy HH:mm")</td>
+                                    <td class="text-end">@order.PhotographerShareCents / 100.0M @Model.ViewModel.Sales.Currency</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center text-muted small">No recent orders yet.</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

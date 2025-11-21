@@ -1,0 +1,170 @@
+﻿@page
+@model Runtag.Pages.IndexModel
+@{
+    ViewData["Title"] = "Runtag.ai – Find Your Race Photos";
+}
+
+<div class="home-hero bg-light border-bottom">
+    <div class="container py-5" style="max-width: 1200px;">
+        <div class="row align-items-center">
+            <div class="col-md-7">
+                <h1 class="display-4 fw-bold mb-3" style="color:#5EABD6;">Find your race photos in seconds.</h1>
+                <p class="lead mb-4">Runtag.ai helps runners discover, purchase, and keep their best race moments using face and bib recognition.</p>
+
+                <form method="get" asp-page="/Participant/BibSearch/Results" class="card shadow-sm border-0 mb-3">
+                    <div class="card-body">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-5">
+                                <label asp-for="ViewModel.SelectedEventId" class="form-label">Event</label>
+                                <select asp-for="ViewModel.SelectedEventId" class="form-select">
+                                    <option value="">All events</option>
+                                    @foreach (var evt in Model.ViewModel.RecentEvents)
+                                    {
+                                        <option value="@evt.EventId">@evt.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="ViewModel.BibNumber" class="form-label">Bib number</label>
+                                <input asp-for="ViewModel.BibNumber" class="form-control" placeholder="e.g. 12345" />
+                            </div>
+                            <div class="col-md-3 d-grid">
+                                <button type="submit" class="btn btn-primary" style="background-color:#E14434;border-color:#E14434;">Search photos</button>
+                            </div>
+                        </div>
+                        <div class="mt-2 small text-muted">
+                            Or <a asp-page="/Participant/Selfie/Upload">upload a selfie</a> to search by face.
+                        </div>
+                    </div>
+                </form>
+
+                <div class="d-flex flex-wrap gap-2 small text-muted">
+                    <span><i class="bi bi-check-circle me-1 text-success"></i>Fast face &amp; bib search</span>
+                    <span><i class="bi bi-check-circle me-1 text-success"></i>Secure payments</span>
+                    <span><i class="bi bi-check-circle me-1 text-success"></i>Mobile-friendly experience</span>
+                </div>
+            </div>
+            @* <div class="col-md-5 mt-4 mt-md-0 d-flex align-items-stretch">
+                <div class="card shadow-sm border-0 overflow-hidden flex-fill d-flex">
+                    <div class="bg-primary-600 text-white d-flex flex-column justify-content-center align-items-center text-center p-4 w-100">
+                        <div class="mb-2 fw-semibold text-uppercase small tracking-wide">For Participants</div>
+                        <p class="mb-3">Upload a selfie or enter your bib to instantly see photos from your latest race.</p>
+                        <a asp-page="/Participant/Selfie/Upload" class="btn btn-accent mb-2">Upload a selfie</a>
+                        <div class="small text-light opacity-75">No account yet? <a asp-page="/Account/Register" class="link-light text-decoration-underline">Sign up</a></div>
+                    </div>
+                </div>
+            </div> *@
+        </div>
+    </div>
+</div>
+
+<section class="py-5 bg-soft-yellow">
+    <div class="container" style="max-width: 1200px;">
+        <h2 class="h3 text-center mb-4 text-primary-700">How Runtag.ai helps you</h2>
+        <div class="row g-4 align-items-stretch">
+            @foreach (var feature in Model.ViewModel.Features)
+            {
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm feature-card">
+                        <div class="card-body d-flex flex-column">
+                            <div class="mb-3">
+                                <span class="feature-icon-circle">
+                                    <i class="@feature.IconCss"></i>
+                                </span>
+                            </div>
+                            <h3 class="h5 mb-2 text-primary-800">@feature.Title</h3>
+                            <p class="mb-0 text-muted flex-grow-1">@feature.Description</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light border-top">
+    <div class="container" style="max-width: 1200px;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h3 mb-0">Recent events</h2>
+            <a asp-page="/Events/Index" class="btn btn-link">View all events</a>
+        </div>
+
+        @if (!Model.ViewModel.RecentEvents.Any())
+        {
+            <p class="text-muted">Events will appear here once they are published.</p>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var evt in Model.ViewModel.RecentEvents)
+                {
+                    <div class="col-md-4">
+                        <div class="card h-100 border-0 shadow-sm">
+                            @if (!string.IsNullOrEmpty(evt.HeroImageUrl))
+                            {
+                                <img src="@evt.HeroImageUrl" class="card-img-top" alt="@evt.Name" />
+                            }
+                            <div class="card-body">
+                                <h3 class="h5">@evt.Name</h3>
+                                @if (!string.IsNullOrEmpty(evt.Location))
+                                {
+                                    <div class="small text-muted mb-1">@evt.Location</div>
+                                }
+                                @if (evt.StartDate.HasValue)
+                                {
+                                    var start = evt.StartDate.Value.ToString("dd MMM yyyy");
+                                    string? end = null;
+                                    if (evt.EndDate.HasValue && evt.EndDate.Value.Date != evt.StartDate.Value.Date)
+                                    {
+                                        end = evt.EndDate.Value.ToString("dd MMM yyyy");
+                                    }
+                                    <div class="small text-muted">@start@if (end is not null){ @(" - " + end) }</div>
+                                }
+                            </div>
+                            <div class="card-footer bg-white border-0 pt-0 pb-3 px-3">
+                                <a asp-page="/Events/Details" asp-route-id="@evt.EventId" class="btn btn-sm btn-outline-primary">View photos</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container" style="max-width: 1200px;">
+        <h2 class="h3 text-center mb-4">What people say</h2>
+        <div class="row g-4 justify-content-center">
+            @foreach (var t in Model.ViewModel.Testimonials)
+            {
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <img src="@t.AvatarUrl" class="rounded-circle me-3" alt="@t.Name" width="48" height="48" />
+                                <div>
+                                    <div class="fw-semibold">@t.Name</div>
+                                    <div class="small text-muted">@t.Role</div>
+                                </div>
+                            </div>
+                            <p class="mb-0 text-muted">“@t.Quote”</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<footer class="border-top py-4 mt-4 small bg-dark text-light mt-auto">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center" style="max-width: 1200px;">
+        <div class="mb-2 mb-md-0">© @DateTime.UtcNow.Year Runtag.ai. All rights reserved.</div>
+        <div class="d-flex gap-3">
+            <a href="#" class="link-light text-decoration-none">Privacy Policy</a>
+            <a href="#" class="link-light text-decoration-none">Terms</a>
+            <a href="#" class="link-light text-decoration-none">Contact</a>
+        </div>
+    </div>
+</footer>
+

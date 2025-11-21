@@ -1,0 +1,121 @@
+@page
+@model Runtag.Pages.Admin.Users.IndexModel
+@{
+    Layout = "~/Pages/Shared/_Layout.Dashboard.cshtml";
+    ViewData["Title"] = "Manage Photographers";
+    ViewData["HeaderTitle"] = "Manage Photographers";
+    ViewData["UserRoleLabel"] = "Admin";
+}
+
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <h2 class="h5 mb-0 text-primary-700">Photographer Accounts</h2>
+            <p class="text-muted small mb-0">View, create, and remove photographer users.</p>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.StatusMessage))
+        {
+            <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                <div class="alert alert-info py-1 px-2 d-inline-block mb-0">
+                    @Model.StatusMessage
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-12 mb-3">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-header bg-soft-yellow border-0 fw-semibold d-flex justify-content-between align-items-center">
+                    <span class="text-primary-800">List of Photographers</span>
+                    <button type="button" class="btn btn-sm btn-primary d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#createPhotographerModal">
+                        <span class="me-1">Create</span>
+                        <span class="fs-5 lh-1">+</span>
+                    </button>
+                </div>
+                <div class="card-body p-3">
+                    @if (Model.Photographers?.Any() == true)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0 align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Username</th>
+                                        <th>Email</th>
+                                        <th>Created</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var p in Model.Photographers)
+                                {
+                                    <tr>
+                                        <td>@(p.FullName ?? "-")</td>
+                                        <td>@p.UserName</td>
+                                        <td>@(p.Email ?? "-")</td>
+                                        <td>@p.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd")</td>
+                                        <td class="text-end">
+                                            <!-- Edit could go to a dedicated edit page in future -->
+                                            <form method="post" asp-page-handler="Delete" asp-route-id="@p.UserId" class="d-inline" onsubmit="return confirm('Remove this photographer account?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted small m-3 mb-0">No photographer accounts yet.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Photographer Modal -->
+<div class="modal fade" id="createPhotographerModal" tabindex="-1" aria-labelledby="createPhotographerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createPhotographerModalLabel">Create New Photographer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" asp-page-handler="Create">
+                    <div class="mb-3">
+                        <label asp-for="CreateInput.FullName" class="form-label">Full Name</label>
+                        <input asp-for="CreateInput.FullName" class="form-control" />
+                        <span asp-validation-for="CreateInput.FullName" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="CreateInput.UserName" class="form-label">Username</label>
+                        <input asp-for="CreateInput.UserName" class="form-control" />
+                        <span asp-validation-for="CreateInput.UserName" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="CreateInput.Email" class="form-label">Email</label>
+                        <input asp-for="CreateInput.Email" class="form-control" />
+                        <span asp-validation-for="CreateInput.Email" class="text-danger small"></span>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">
+                        A temporary password will be generated (currently <code>P@ssword</code>).<br />
+                        <!-- TODO: Send email to the photographer with the temporary password and login instructions. -->
+                    </p>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" formnovalidate form="createPhotographerForm">Create Photographer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

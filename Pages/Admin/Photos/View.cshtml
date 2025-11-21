@@ -1,0 +1,145 @@
+@page
+@model Runtag.Pages.Admin.Photos.ViewModel
+@{
+	Layout = "~/Pages/Shared/_Layout.Dashboard.cshtml";
+	ViewData["Title"] = "Event Photos";
+	ViewData["HeaderTitle"] = Model.EventName;
+}
+
+<div class="container-fluid mt-3">
+	<div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-3">
+		<div>
+			<h5 class="mb-0">@Model.EventName</h5>
+			<small class="text-muted">
+				@Model.Photos.Count photo(s)
+				@if (!string.IsNullOrWhiteSpace(Model.EventDescription))
+				{
+					<text> &middot; @Model.EventDescription</text>
+				}
+			</small>
+		</div>
+		<a asp-page="./Index" class="btn btn-outline-secondary btn-sm">&larr; Back to Events</a>
+	</div>
+
+	@if (Model.Photos.Any())
+	{
+		<div class="small text-muted mb-2" id="photoStatus">
+			Showing <span id="photoShownCount">0</span> of @Model.Photos.Count photo(s)
+		</div>
+
+		<div class="admin-photo-grid" id="photoGrid" data-batch-size="@Model.BatchSize">
+			@for (var i = 0; i < Model.Photos.Count; i++)
+			{
+				var photo = Model.Photos[i];
+				<div class="admin-photo-grid__card shadow-sm" data-index="@i">
+					<div class="ratio ratio-4x3 admin-photo-grid__media">
+						<img src="@photo.OriginalUrl"
+							 alt="Photo @i for @Model.EventName"
+							 loading="lazy" />
+					</div>
+					<div class="admin-photo-grid__meta">
+						<div class="small fw-semibold text-truncate" title="@photo.Title">
+							@(!string.IsNullOrWhiteSpace(photo.Title) ? photo.Title : "Untitled")
+						</div>
+						<div class="small text-muted">
+							Uploaded: @photo.CreatedAt.ToLocalTime().ToString("g")
+						</div>
+						@if (photo.ShootTime.HasValue)
+						{
+							<div class="small text-muted">Shot: @photo.ShootTime.Value.ToLocalTime().ToString("g")</div>
+						}
+						<div class="small text-muted">Faces: @photo.FacesDetectedCount, Bibs: @photo.BibsDetectedCount</div>
+						<div class="small text-muted">Photographer: @photo.PhotographerId</div>
+					</div>
+				</div>
+			}
+		</div>
+
+		<div class="text-center mt-3">
+			<button type="button" class="btn btn-outline-primary" id="showMoreButton">
+				Show @Model.BatchSize more photo(s)
+			</button>
+		</div>
+	}
+	else
+	{
+		<div class="alert alert-info">No photos uploaded for this event yet.</div>
+	}
+</div>
+
+
+	<style>
+		.admin-photo-grid {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 1rem;
+		}
+
+		.admin-photo-grid__card {
+			width: 260px;
+			border-radius: 0.5rem;
+			background: #fff;
+			overflow: hidden;
+		}
+
+		.admin-photo-grid__media img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			border-bottom: 1px solid #f1f3f5;
+		}
+
+		.admin-photo-grid__meta {
+			padding: 0.75rem;
+		}
+	</style>
+
+
+@section Scripts {
+	<script>
+		(function () {
+			const grid = document.getElementById('photoGrid');
+			if (!grid) {
+				return;
+			}
+
+			const cards = Array.from(grid.querySelectorAll('[data-index]'));
+			const batchSize = parseInt(grid.dataset.batchSize || '100', 10);
+			const showMoreButton = document.getElementById('showMoreButton');
+			const shownCountLabel = document.getElementById('photoShownCount');
+
+			let shown = 0;
+
+			const updateStatus = () => {
+				if (shownCountLabel) {
+					shownCountLabel.textContent = shown.toString();
+				}
+			};
+
+			const revealNext = () => {
+				const nextLimit = Math.min(shown + batchSize, cards.length);
+				for (let i = shown; i < nextLimit; i += 1) {
+					cards[i].removeAttribute('hidden');
+				}
+				shown = nextLimit;
+				updateStatus();
+
+				if (showMoreButton && shown >= cards.length) {
+					showMoreButton.classList.add('d-none');
+				}
+			};
+
+			cards.forEach(card => card.setAttribute('hidden', 'hidden'));
+
+			if (cards.length <= batchSize && showMoreButton) {
+				showMoreButton.classList.add('d-none');
+			}
+
+			revealNext();
+
+			if (showMoreButton) {
+				showMoreButton.addEventListener('click', revealNext);
+			}
+		})();
+	</script>
+}

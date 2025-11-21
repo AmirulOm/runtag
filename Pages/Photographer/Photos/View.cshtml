@@ -1,0 +1,50 @@
+@page
+@model Runtag.Pages.Photographer.Photos.ViewModel
+@{
+    Layout = "~/Pages/Shared/_Layout.Dashboard.cshtml";
+    ViewData["Title"] = "View Photos";
+    ViewData["HeaderTitle"] = Model.EventName;
+}
+
+<div class="container-fluid mt-3">
+    <div class="mb-3 d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0">@Model.EventName</h5>
+            <small class="text-muted">@Model.Photos.Count photo(s)</small>
+        </div>
+        <a asp-page="./Index" class="btn btn-outline-secondary btn-sm">&larr; Back to Photos</a>
+    </div>
+
+    @if (Model.Photos != null && Model.Photos.Any())
+    {
+        <div class="photo-grid" style="max-height: 70vh; overflow-y: auto;">
+            <div class="d-flex flex-wrap gap-3">
+                @foreach (var photo in Model.Photos)
+                {
+                    <div class="card h-100 shadow-sm" style="max-width: 300px; flex: 1 1 260px;">
+                        <div class="ratio ratio-4x3">
+                            <img src="@photo.OriginalUrl"
+                                 class="card-img-top object-fit-cover"
+                                 alt="Photo for @Model.EventName" />
+                        </div>
+                        <div class="card-body p-2">
+                            <div class="small fw-semibold text-truncate" title="@photo.Title">@(!string.IsNullOrWhiteSpace(photo.Title) ? photo.Title : "Untitled")</div>
+                            <div class="small text-muted">
+                                @photo.CreatedAt.ToLocalTime().ToString("g")
+                            </div>
+                            @if (photo.ShootTime.HasValue)
+                            {
+                                <div class="small text-muted">Shot: @photo.ShootTime.Value.ToLocalTime().ToString("g")</div>
+                            }
+                            <div class="small text-muted">Faces: @photo.FacesDetectedCount, Bibs: @photo.BibsDetectedCount</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">No photos uploaded for this event yet.</div>
+    }
+</div>

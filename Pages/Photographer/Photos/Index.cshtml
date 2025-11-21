@@ -1,0 +1,176 @@
+@page
+@model Runtag.Pages.Photographer.Photos.IndexModel
+@{
+    Layout = "~/Pages/Shared/_Layout.Dashboard.cshtml";
+    ViewData["Title"] = "Photos";
+    ViewData["HeaderTitle"] = "My Photos";
+}
+
+<div class="container-fluid mt-3">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="card shadow-sm" style="max-width: 1200px;">
+                <div class="card-header">
+                    <h5 class="mb-0">Upload Photos</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        <div class="mb-3">
+                            <label asp-for="Input.EventId" class="form-label">Event</label>
+                            <select asp-for="Input.EventId" class="form-select" asp-items="Model.EventOptions">
+                                <option value="">-- Select event --</option>
+                            </select>
+                            <span asp-validation-for="Input.EventId" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Photos to upload</label>
+
+                            <!-- File picker input -->
+                            <input id="filePicker"
+                                   type="file"
+                                   multiple
+                                   accept="image/*"
+                                   class="form-control" />
+
+                            <!-- Display info about selected files -->
+                            <div class="mt-2 small text-muted" id="filePickerInfo">
+                                No files selected yet.
+                            </div>
+
+                            <div class="form-text">
+                                Select one or more photo files to upload directly to S3.
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-primary" id="startUploadButton">Upload to S3</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- List of events with uploaded photos -->
+            <div class="mt-4">
+                <h5 class="mb-3">My Uploaded Photos</h5>
+                @if (Model.EventPhotoGroups != null && Model.EventPhotoGroups.Any())
+                {
+                    <div>
+                        @foreach (var group in Model.EventPhotoGroups)
+                        {
+                            var previewPhotos = group.Photos.Take(4).ToList();
+                            <div class="event-photo-card d-inline-block align-top shadow-sm me-2 mb-3" style="width: 260px;">
+                                <a asp-page="./View"
+                                   asp-route-eventId="@group.EventId"
+                                   class="text-decoration-none text-reset">
+                                    <div class="card h-100">
+                                        <div class="card-body p-2">
+                                            <div class="row g-1">
+                                                @for (int i = 0; i < 4; i++)
+                                                {
+                                                    <div class="col-6">
+                                                        @if (i < previewPhotos.Count)
+                                                        {
+                                                            <div class="event-photo-thumb-wrapper d-flex justify-content-center align-items-center">
+                                                                <img src="@previewPhotos[i].OriginalUrl"
+                                                                     class="rounded event-photo-thumb"
+                                                                     alt="Preview @i for @group.EventName" />
+                                                            </div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="event-photo-thumb-placeholder border rounded bg-light"></div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="card-footer py-2 text-center">
+                                            <div class="fw-semibold small">@group.EventName</div>
+                                            <div class="text-muted small">
+                                                @group.Photos.Count photo(s)
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">No uploaded photos yet. Upload photos to see them grouped here by event.</p>
+                }
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/photographerUpload.js"></script>
+
+    <script>
+        (function () {
+            console.log('Folder picker script loaded.');
+            const fileInput = document.getElementById('filePicker');
+            const info = document.getElementById('filePickerInfo');
+
+            if (!fileInput || !info) {
+                return;
+            }
+
+            fileInput.addEventListener('change', function () {
+                const files = Array.from(fileInput.files || []);
+                if (files.length === 0) {
+                    info.textContent = 'No files selected yet.';
+                    return;
+                }
+
+                info.textContent = files.length + ' file(s) selected.';
+
+                console.log('Selected files:');
+                files.forEach(file => {
+                    console.log(file.name);
+                });
+            });
+
+            const startUploadButton = document.getElementById('startUploadButton');
+            const eventSelect = document.getElementById('Input_EventId');
+
+            if (startUploadButton && eventSelect) {
+                startUploadButton.addEventListener('click', function () {
+                    const eventId = eventSelect.value;
+                    if (!eventId) {
+                        alert('Please select an event before uploading.');
+                        return;
+                    }
+
+                    if (!fileInput.files || fileInput.files.length === 0) {
+                        alert('Please choose one or more photos first.');
+                        return;
+                    }
+
+                    const presignUrl = '@Url.Page("/Photographer/Photos/Index", "Presign")';
+                    const completeUrl = '@Url.Page("/Photographer/Photos/Index", "Complete")';
+
+                    window.Runtag.PhotographerUpload.uploadFolder({
+                        fileInput: fileInput,
+                        eventId: eventId,
+                        presignUrl: presignUrl,
+                        completeUrl: completeUrl,
+                        log: function (msg) { console.log(msg); },
+                        onProgress: function (p) {
+                            console.log('Uploaded ' + p.uploaded + '/' + p.total + ': ' + p.file);
+                        },
+                        onComplete: function (summary) {
+                            alert('Upload complete: ' + summary.uploaded + ' of ' + summary.total + ' file(s) uploaded.');
+                        },
+                        onError: function (err) {
+                            alert('Upload error: ' + err);
+                        }
+                    });
+                });
+            }
+        })();
+    </script>
+}

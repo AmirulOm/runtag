@@ -1,0 +1,48 @@
+@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Runtag</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Runtag.styles.css" asp-append-version="true" />
+</head>
+<body class="participant-body">
+    <div class="participant-frame">
+        <header class="participant-header">
+            <div class="participant-header-slot text-truncate">
+                @if (User.Identity?.IsAuthenticated ?? false)
+                {
+                    <span>@(ViewData["ParticipantUserName"] ?? User.Identity?.Name ?? "Runner")</span>
+                }
+                else
+                {
+                    <a asp-page="/Account/Login" class="text-decoration-none">Login</a>
+                }
+            </div>
+            <div class="participant-header-title fw-semibold">Runtag.ai</div>
+            <a asp-page="/Participant/Cart/Index" class="participant-cart-link" aria-label="View cart">
+                <span class="participant-cart-icon" aria-hidden="true">🛒</span>
+                <span class="participant-cart-count">@Convert.ToInt32(ViewData["CartItemCount"] ?? 0)</span>
+            </a>
+        </header>
+
+        <main class="participant-main" role="main">
+            <div class="participant-content">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

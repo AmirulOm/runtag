@@ -1,0 +1,84 @@
+@page
+@model Runtag.Pages.Participant.IndexModel
+@{
+    Layout = "~/Pages/Shared/_Layout.Participant.cshtml";
+}
+
+<section class="participant-section-card">
+    @if (!Model.ViewModel.HasUploadedSelfie)
+    {
+        <div class="alert alert-warning border-0 bg-soft-yellow text-primary-800 mb-3">
+            <strong>Add a selfie</strong> to boost your face matches and get notified when new photos arrive.
+        </div>
+    }
+
+    <div class="participant-section-title">Quick actions</div>
+    <div class="participant-action-grid">
+        <a asp-page="/Participant/Profile/Selfie" class="participant-action-card">
+            <div class="label">Add Selfie</div>
+            <div class="hint">Improve face recognition matches</div>
+        </a>
+        <a asp-page="/Participant/Search/Bib" class="participant-action-card">
+            <div class="label">Find by Bib</div>
+            <div class="hint">Search using your race bib number</div>
+        </a>
+        <a asp-page="/Participant/Gallery/Index" class="participant-action-card">
+            <div class="label">My Gallery</div>
+            <div class="hint">Browse all matched photos</div>
+        </a>
+        <a asp-page="/Participant/Cart/Index" class="participant-action-card">
+            <div class="label">Checkout</div>
+            <div class="hint">Review cart & purchases</div>
+        </a>
+    </div>
+</section>
+
+<section class="participant-section-card">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+            <div class="participant-section-title mb-1">Matched photos</div>
+            <small class="text-muted">Showing the latest uploads for your events</small>
+        </div>
+        <form method="get">
+            <select name="eventId" class="participant-filter-select" onchange="this.form.submit()">
+                <option value="" selected="@(Model.ViewModel.SelectedEventId == null)">All events</option>
+                @foreach (var option in Model.ViewModel.EventOptions)
+                {
+                    <option value="@option.EventId" selected="@(Model.ViewModel.SelectedEventId == option.EventId)">
+                        @option.EventName (@option.PhotoCount)
+                    </option>
+                }
+            </select>
+        </form>
+    </div>
+
+    @if (Model.ViewModel.MatchedPhotos.Any())
+    {
+        <div class="participant-photo-grid">
+            @foreach (var photo in Model.ViewModel.MatchedPhotos)
+            {
+                <div class="participant-photo-card">
+                    @if (!string.IsNullOrWhiteSpace(photo.DisplayUrl))
+                    {
+                        <img src="@photo.DisplayUrl" alt="Photo preview" loading="lazy" />
+                    }
+                    else
+                    {
+                        <div class="participant-photo-placeholder">Preview unavailable</div>
+                    }
+                    <div class="info price-only">
+                        <span class="file-name" title="@(photo.FileName ?? "Photo")">@(!string.IsNullOrWhiteSpace(photo.FileName) ? photo.FileName : "Photo")</span>
+                        <span class="price">RM @((photo.PriceCents / 100.0M).ToString("0.00"))</span>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="participant-empty-state">
+            <p class="mb-1 fw-semibold">No photos yet</p>
+            <p class="mb-0">Check back soon or try uploading a selfie to get matched faster.</p>
+        </div>
+    }
+</section>

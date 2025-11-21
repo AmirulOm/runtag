@@ -1,0 +1,41 @@
+@page
+@model Runtag.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<div class="container py-5" style="max-width: 480px;">
+    <h1 class="h3 mb-3 text-primary-700">Welcome back</h1>
+    <p class="text-muted mb-4">Log in to find and manage your race photos.</p>
+
+    <form method="post" class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="Input.EmailOrUserName" class="form-label">Email or username</label>
+                <input asp-for="Input.EmailOrUserName" class="form-control" />
+                <span asp-validation-for="Input.EmailOrUserName" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label">Password</label>
+                <input asp-for="Input.Password" class="form-control" type="password" />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+            <div class="mb-3 form-check">
+                <input asp-for="Input.RememberMe" class="form-check-input" />
+                <label asp-for="Input.RememberMe" class="form-check-label">Remember me</label>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <a asp-page="/Account/ForgotPassword" class="small">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn btn-accent w-100 mb-2">Log in</button>
+            <div class="text-center small text-muted">
+                Don't have an account? <a asp-page="/Account/Register">Sign up</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
