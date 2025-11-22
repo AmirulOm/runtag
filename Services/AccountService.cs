@@ -185,4 +185,35 @@ public class AccountService : IAccountService
 
         return (true, null, temporaryPassword);
     }
+
+    public async Task<(bool Succeeded, string? Error)> UpdateSelfieAsync(Guid userId, string selfieObjectKey)
+    {
+        if (string.IsNullOrWhiteSpace(selfieObjectKey))
+        {
+            return (false, "Invalid selfie reference.");
+        }
+
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user is null || user.IsDeleted)
+        {
+            _logger.LogWarning("Failed to update selfie for user {UserId}. User not found or deleted.", userId);
+            return (false, "User not found.");
+        }
+
+        user.SelfieImageUrl = selfieObjectKey;
+        user.UpdatedAt = DateTime.UtcNow;
+
+        // TODO: send selfieObjectKey to the image recognition embedding pipeline once available.
+
+        var result = await _userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            var error = result.Errors.FirstOrDefault()?.Description ?? "Failed to update selfie.";
+            _logger.LogError("Failed to update selfie for user {UserId}: {Error}", userId, error);
+            return (false, error);
+        }
+
+        _logger.LogInformation("Participant selfie updated successfully. UserId={UserId}", userId);
+        return (true, null);
+    }
 }

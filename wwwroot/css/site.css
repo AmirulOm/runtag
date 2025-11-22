@@ -99,6 +99,43 @@ body {
   background: radial-gradient(circle at top left, #FEFBC7 0, #ffffff 45%, #FFB4B4 100%);
 }
 
+.hero-slideshow {
+  min-height: 320px;
+}
+
+
+.hero-slideshow .carousel-inner,
+.hero-slideshow .carousel-item {
+  height: auto;
+}
+
+.hero-slide-image {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #000;
+  aspect-ratio: 1 / 1;
+}
+
+.hero-slide-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .hero-slideshow {
+    min-height: 420px;
+  }
+
+  .hero-slide-caption {
+    max-width: 80%;
+  }
+}
+
 .feature-card {
   min-height: 260px;
 }

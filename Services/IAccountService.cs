@@ -19,4 +19,11 @@ public interface IAccountService
     /// <param name="email">User email.</param>
     /// <returns>Tuple indicating success, error message if any, and the generated temporary password.</returns>
     Task<(bool Succeeded, string? Error, string? TemporaryPassword)> CreatePhotographerAsync(string fullName, string userName, string email);
+
+    /// <summary>
+    /// Persists the participant's selfie reference and provides a hook for future embedding processing.
+    /// </summary>
+    /// <param name="userId">Participant id.</param>
+    /// <param name="selfieObjectKey">S3 object key for the uploaded selfie.</param>
+    Task<(bool Succeeded, string? Error)> UpdateSelfieAsync(Guid userId, string selfieObjectKey);
 }

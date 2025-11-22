@@ -8,6 +8,7 @@ public class HomeIndexViewModel
     public IEnumerable<EventSummaryDto> RecentEvents { get; set; } = Array.Empty<EventSummaryDto>();
     public IEnumerable<FeatureDto> Features { get; set; } = Array.Empty<FeatureDto>();
     public IEnumerable<TestimonialDto> Testimonials { get; set; } = Array.Empty<TestimonialDto>();
+    public IEnumerable<HeroSlideDto> HeroSlides { get; set; } = Array.Empty<HeroSlideDto>();
 
     public bool IsAuthenticated { get; set; }
     public string? UserRole { get; set; }
@@ -41,4 +42,11 @@ public class TestimonialDto
     public string Role { get; set; } = string.Empty;
     public string Quote { get; set; } = string.Empty;
     public string AvatarUrl { get; set; } = string.Empty;
+}
+
+public class HeroSlideDto
+{
+    public string ImageUrl { get; set; } = string.Empty;
+    public string AltText { get; set; } = string.Empty;
+    public string? AriaLabel { get; set; }
 }

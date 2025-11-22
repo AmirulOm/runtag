@@ -43,6 +43,8 @@ public class IndexModel : PageModel
             return Challenge();
         }
 
+        var selfiePreviewUrl = await ResolvePhotoUrlAsync(user.SelfieImageUrl);
+
         var photos = await _dbContext.Photos
             .AsNoTracking()
             .Include(p => p.Event)
@@ -112,7 +114,7 @@ public class IndexModel : PageModel
         ViewModel = new ParticipantDashboardViewModel
         {
             HasUploadedSelfie = !string.IsNullOrWhiteSpace(user.SelfieImageUrl),
-            SelfieThumbnailUrl = user.SelfieImageUrl,
+            SelfieThumbnailUrl = selfiePreviewUrl ?? user.SelfieImageUrl,
             EventOptions = eventOptions,
             SelectedEventId = selectedEventId,
             MatchedPhotos = filteredPhotos,

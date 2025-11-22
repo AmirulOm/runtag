@@ -7,6 +7,21 @@
 }
 
 <div class="container-fluid mt-3">
+    <form id="bulkDeleteForm" method="post" asp-page-handler="BulkDelete" class="d-none">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="EventId" />
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+    {
+        <div class="alert alert-success">@Model.StatusMessage</div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger">@Model.ErrorMessage</div>
+    }
+
     <div class="mb-3 d-flex justify-content-between align-items-center">
         <div>
             <h5 class="mb-0">@Model.EventName</h5>
@@ -17,11 +32,47 @@
 
     @if (Model.Photos != null && Model.Photos.Any())
     {
+        <div class="mb-3 d-flex flex-wrap gap-3 align-items-center">
+            <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="selectAllToggle" />
+                <label class="form-check-label" for="selectAllToggle">Select all</label>
+            </div>
+            <button type="submit"
+                    class="btn btn-danger btn-sm d-flex align-items-center gap-2"
+                    id="bulkDeleteButton"
+                    form="bulkDeleteForm"
+                    disabled>
+                <span class="delete-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M5.5 5.5a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0v-6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0v-6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                        <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
+                    </svg>
+                </span>
+                Delete selected (<span id="selectedCount">0</span>)
+            </button>
+        </div>
         <div class="photo-grid" style="max-height: 70vh; overflow-y: auto;">
             <div class="d-flex flex-wrap gap-3">
                 @foreach (var photo in Model.Photos)
                 {
-                    <div class="card h-100 shadow-sm" style="max-width: 300px; flex: 1 1 260px;">
+                    <div class="card h-100 shadow-sm position-relative" style="max-width: 300px; flex: 1 1 260px;">
+                        <div class="form-check position-absolute top-0 start-0 m-2" style="z-index: 2;">
+                            <input class="form-check-input photo-select" type="checkbox" value="@photo.Id" name="SelectedPhotoIds" form="bulkDeleteForm" aria-label="Select photo" />
+                        </div>
+                        <form method="post" asp-page-handler="Delete" class="position-absolute top-0 end-0 m-2" style="z-index: 2;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="EventId" value="@Model.EventId" />
+                            <input type="hidden" name="photoId" value="@photo.Id" />
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-danger border-0 p-1 bg-white rounded-circle"
+                                    title="Delete photo"
+                                    onclick="return confirm('Delete this photo?');">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M5.5 5.5a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0v-6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0v-6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                                    <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
+                                </svg>
+                            </button>
+                        </form>
                         <div class="ratio ratio-4x3">
                             <img src="@photo.OriginalUrl"
                                  class="card-img-top object-fit-cover"
@@ -48,3 +99,59 @@
         <div class="alert alert-info">No photos uploaded for this event yet.</div>
     }
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const selectAllToggle = document.getElementById('selectAllToggle');
+            const photoCheckboxes = Array.from(document.querySelectorAll('.photo-select'));
+            const bulkDeleteButton = document.getElementById('bulkDeleteButton');
+            const selectedCount = document.getElementById('selectedCount');
+            const bulkDeleteForm = document.getElementById('bulkDeleteForm');
+
+            if (!bulkDeleteButton || !selectedCount || photoCheckboxes.length === 0) {
+                return;
+            }
+
+            function updateSelectionState() {
+                const checked = photoCheckboxes.filter(cb => cb.checked);
+                selectedCount.textContent = checked.length.toString();
+                bulkDeleteButton.disabled = checked.length === 0;
+                if (selectAllToggle) {
+                    selectAllToggle.checked = checked.length > 0 && checked.length === photoCheckboxes.length;
+                    selectAllToggle.indeterminate = checked.length > 0 && checked.length < photoCheckboxes.length;
+                }
+            }
+
+            if (selectAllToggle) {
+                selectAllToggle.addEventListener('change', function () {
+                    photoCheckboxes.forEach(cb => {
+                        cb.checked = selectAllToggle.checked;
+                    });
+                    updateSelectionState();
+                });
+            }
+
+            photoCheckboxes.forEach(cb => {
+                cb.addEventListener('change', updateSelectionState);
+            });
+
+            if (bulkDeleteForm) {
+                bulkDeleteForm.addEventListener('submit', function (event) {
+                    const selected = photoCheckboxes.filter(cb => cb.checked);
+                    if (selected.length === 0) {
+                        event.preventDefault();
+                        return;
+                    }
+
+                    const confirmed = confirm(`Delete ${selected.length} selected photo(s)?`);
+                    if (!confirmed) {
+                        event.preventDefault();
+                    }
+                });
+            }
+
+            updateSelectionState();
+        });
+    </script>
+}

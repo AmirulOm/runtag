@@ -38,4 +38,26 @@ public interface IPhotoService
     /// </summary>
     /// <param name="eventIds">Ids of events to include.</param>
     Task<List<Photo>> GetPhotosForEventsAsync(IEnumerable<Guid> eventIds);
+
+    /// <summary>
+    /// Returns a single photo owned by a photographer.
+    /// </summary>
+    /// <param name="photographerId">The photographer user id.</param>
+    /// <param name="photoId">Photo id.</param>
+    Task<Photo?> GetPhotoForPhotographerAsync(Guid photographerId, Guid photoId);
+
+    /// <summary>
+    /// Returns specific photos owned by a photographer filtered by ids.
+    /// </summary>
+    /// <param name="photographerId">The photographer user id.</param>
+    /// <param name="photoIds">Photo ids to retrieve.</param>
+    Task<List<Photo>> GetPhotosByIdsForPhotographerAsync(Guid photographerId, IEnumerable<Guid> photoIds);
+
+    /// <summary>
+    /// Soft deletes photos owned by a photographer.
+    /// </summary>
+    /// <param name="photoIds">Photo ids to delete.</param>
+    /// <param name="photographerId">Photographer owner id.</param>
+    /// <returns>Number of rows updated.</returns>
+    Task<int> DeletePhotosAsync(IEnumerable<Guid> photoIds, Guid photographerId);
 }

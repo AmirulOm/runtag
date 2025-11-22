@@ -117,4 +117,83 @@ public class PhotoService : IPhotoService
             .OrderByDescending(p => p.CreatedAt)
             .ToListAsync();
     }
+
+    public async Task<Photo?> GetPhotoForPhotographerAsync(Guid photographerId, Guid photoId)
+    {
+        if (photographerId == Guid.Empty || photoId == Guid.Empty)
+        {
+            return null;
+        }
+
+        return await _db.Photos
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => !p.IsDeleted && p.Id == photoId && p.PhotographerId == photographerId);
+    }
+
+    public async Task<List<Photo>> GetPhotosByIdsForPhotographerAsync(Guid photographerId, IEnumerable<Guid> photoIds)
+    {
+        if (photographerId == Guid.Empty)
+        {
+            return new List<Photo>();
+        }
+
+        var ids = photoIds?
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToList();
+
+        if (ids is null || ids.Count == 0)
+        {
+            return new List<Photo>();
+        }
+
+        return await _db.Photos
+            .AsNoTracking()
+            .Where(p => !p.IsDeleted && p.PhotographerId == photographerId && ids.Contains(p.Id))
+            .ToListAsync();
+    }
+
+    public async Task<int> DeletePhotosAsync(IEnumerable<Guid> photoIds, Guid photographerId)
+    {
+        if (photographerId == Guid.Empty)
+        {
+            return 0;
+        }
+
+        var ids = photoIds?
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToList();
+
+        if (ids is null || ids.Count == 0)
+        {
+            return 0;
+        }
+
+        var photos = await _db.Photos
+            .Where(p => !p.IsDeleted && p.PhotographerId == photographerId && ids.Contains(p.Id))
+            .ToListAsync();
+
+        if (photos.Count == 0)
+        {
+            return 0;
+        }
+
+        var now = DateTime.UtcNow;
+
+        foreach (var photo in photos)
+        {
+            photo.IsDeleted = true;
+            photo.UpdatedAt = now;
+        }
+
+        await _db.SaveChangesAsync();
+
+        _logger.LogInformation(
+            "Photos deleted. Count={PhotoCount}, PhotographerId={PhotographerId}",
+            photos.Count,
+            photographerId);
+
+        return photos.Count;
+    }
 }

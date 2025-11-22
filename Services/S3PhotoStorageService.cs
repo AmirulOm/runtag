@@ -1,3 +1,4 @@
+using System.IO;
 using Amazon.S3;
 using Amazon.S3.Model;
 using Microsoft.Extensions.Configuration;
@@ -66,6 +67,55 @@ public class S3PhotoStorageService : IPhotoStorageService
 
         var url = _s3Client.GetPreSignedURL(request);
         return Task.FromResult(url);
+    }
+
+    public async Task DeleteAsync(string objectKey)
+    {
+        if (string.IsNullOrWhiteSpace(objectKey))
+        {
+            throw new ArgumentException("Object key is required", nameof(objectKey));
+        }
+
+        var request = new DeleteObjectRequest
+        {
+            BucketName = _bucketName,
+            Key = objectKey
+        };
+
+        await _s3Client.DeleteObjectAsync(request);
+    }
+
+    public Task<(string UploadUrl, string ObjectKey)> GenerateParticipantSelfieUploadUrlAsync(
+        Guid participantUserId,
+        string fileName,
+        string contentType,
+        TimeSpan? expiresIn = null)
+    {
+        if (string.IsNullOrWhiteSpace(fileName))
+        {
+            throw new ArgumentException("File name is required", nameof(fileName));
+        }
+
+        var safeFileName = Path.GetFileName(fileName);
+        if (string.IsNullOrWhiteSpace(safeFileName))
+        {
+            safeFileName = $"selfie_{Guid.NewGuid():N}.jpg";
+        }
+
+        var objectKey = $"participant/selfie/{participantUserId}/{safeFileName}";
+        var duration = expiresIn ?? TimeSpan.FromMinutes(5);
+
+        var request = new GetPreSignedUrlRequest
+        {
+            BucketName = _bucketName,
+            Key = objectKey,
+            Verb = HttpVerb.PUT,
+            Expires = DateTime.UtcNow.Add(duration),
+            ContentType = string.IsNullOrWhiteSpace(contentType) ? "application/octet-stream" : contentType
+        };
+
+        var url = _s3Client.GetPreSignedURL(request);
+        return Task.FromResult((url, objectKey));
     }
 
     private static string BuildPrefix(Guid eventId, string eventName, Guid photographerUserId)

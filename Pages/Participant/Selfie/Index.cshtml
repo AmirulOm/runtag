@@ -1,0 +1,64 @@
+@page
+@model Runtag.Pages.Participant.Selfie.IndexModel
+@{
+	Layout = "~/Pages/Shared/_Layout.Participant.cshtml";
+}
+
+<section class="participant-section-card">
+	<div class="participant-section-title">Selfie for face matching</div>
+	<p class="text-muted mb-4">Upload a clear, front-facing photo so we can match your race photos faster.</p>
+
+	<div id="no-selfie-message" class="alert alert-info border-0 @(Model.HasSelfie ? "d-none" : string.Empty)">
+		<strong>No selfie yet.</strong> Upload a bright, single-person photo so our system can recognize you at events.
+	</div>
+
+	<div id="selfie-preview-section" class="participant-selfie-preview mb-4 @(Model.HasSelfie ? string.Empty : "d-none")">
+		@if (Model.HasSelfie)
+		{
+			<img id="selfie-preview-img" src="@Model.SelfiePreviewUrl" alt="Current selfie" class="img-fluid rounded" />
+		}
+		else
+		{
+			<img id="selfie-preview-img" src="" alt="Current selfie" class="img-fluid rounded d-none" />
+		}
+		<small class="text-muted d-block mt-2">Your selfie is only used for matching and is never shared publicly.</small>
+	</div>
+
+	<form id="selfie-upload-form"
+		  data-presign-url="@Url.Page(null, "Presign")"
+		  data-complete-url="@Url.Page(null, "Complete")"
+		  enctype="multipart/form-data">
+		@Html.AntiForgeryToken()
+
+		<div id="camera-unsupported" class="alert alert-danger d-none">
+			Your browser does not support camera capture. Please update your browser or grant permission to continue.
+		</div>
+
+		<div class="mb-3">
+			<label class="form-label">Live camera preview</label>
+			<div class="ratio ratio-4x3 bg-dark rounded overflow-hidden position-relative">
+				<video id="selfie-video" class="position-absolute top-0 start-0 w-100 h-100" autoplay playsinline muted></video>
+				<canvas id="selfie-canvas" class="position-absolute top-0 start-0 w-100 h-100 d-none" aria-hidden="true"></canvas>
+			</div>
+			<div class="form-text">Face the camera, look straight ahead, and keep the background simple.</div>
+		</div>
+
+		<div class="d-flex flex-wrap gap-2 mb-3">
+			<button type="button" id="selfie-start-btn" class="btn btn-outline-secondary flex-fill">Enable camera</button>
+			<button type="button" id="selfie-capture-btn" class="btn btn-primary flex-fill" disabled>Capture photo</button>
+			<button type="button" id="selfie-retake-btn" class="btn btn-link text-decoration-none flex-fill d-none">Retake</button>
+		</div>
+
+		<button id="selfie-upload-btn" type="submit" class="btn btn-success w-100" disabled>
+			<span class="default-label">Upload selfie</span>
+			<span class="loading-label d-none">Uploading...</span>
+		</button>
+
+		<div id="selfie-error" class="text-danger small mt-3 d-none"></div>
+		<div id="selfie-success" class="text-success small mt-3 d-none">Selfie uploaded successfully.</div>
+	</form>
+</section>
+
+@section Scripts {
+	<script src="~/js/selfieUpload.js"></script>
+}

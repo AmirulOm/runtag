@@ -1,7 +1,9 @@
 ﻿@page
 @model Runtag.Pages.IndexModel
+@using Runtag.Data.ViewModels
 @{
     ViewData["Title"] = "Runtag.ai – Find Your Race Photos";
+    var heroSlides = Model.ViewModel.HeroSlides?.ToArray() ?? Array.Empty<HeroSlideDto>();
 }
 
 <div class="home-hero bg-light border-bottom">
@@ -29,7 +31,7 @@
                                 <input asp-for="ViewModel.BibNumber" class="form-control" placeholder="e.g. 12345" />
                             </div>
                             <div class="col-md-3 d-grid">
-                                <button type="submit" class="btn btn-primary" style="background-color:#E14434;border-color:#E14434;">Search photos</button>
+                                <a asp-page="/Account/Login" class="btn btn-primary" style="background-color:#E14434;border-color:#E14434;">Search photos</a>
                             </div>
                         </div>
                         <div class="mt-2 small text-muted">
@@ -44,21 +46,36 @@
                     <span><i class="bi bi-check-circle me-1 text-success"></i>Mobile-friendly experience</span>
                 </div>
             </div>
-            @* <div class="col-md-5 mt-4 mt-md-0 d-flex align-items-stretch">
-                <div class="card shadow-sm border-0 overflow-hidden flex-fill d-flex">
-                    <div class="bg-primary-600 text-white d-flex flex-column justify-content-center align-items-center text-center p-4 w-100">
-                        <div class="mb-2 fw-semibold text-uppercase small tracking-wide">For Participants</div>
-                        <p class="mb-3">Upload a selfie or enter your bib to instantly see photos from your latest race.</p>
-                        <a asp-page="/Participant/Selfie/Upload" class="btn btn-accent mb-2">Upload a selfie</a>
-                        <div class="small text-light opacity-75">No account yet? <a asp-page="/Account/Register" class="link-light text-decoration-underline">Sign up</a></div>
+            @if (heroSlides.Any())
+            {
+                <div class="col-md-5 mt-4 mt-md-0">
+                    <div id="heroSlideshow" class="carousel slide hero-slideshow" data-bs-ride="carousel" data-bs-interval="4200">
+                        <div class="carousel-inner rounded-4 shadow-sm">
+                            @for (var i = 0; i < heroSlides.Length; i++)
+                            {
+                                var slide = heroSlides[i];
+                                var ariaLabel = !string.IsNullOrWhiteSpace(slide.AriaLabel) ? slide.AriaLabel : slide.AltText;
+                                <div class="carousel-item @(i == 0 ? "active" : null)" aria-label="@ariaLabel">
+                                    <div class="hero-slide-image">
+                                        <img src="@slide.ImageUrl" alt="@slide.AltText" class="hero-slide-img" />
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#heroSlideshow" data-bs-slide="prev" aria-label="Previous photo">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#heroSlideshow" data-bs-slide="next" aria-label="Next photo">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        </button>
                     </div>
                 </div>
-            </div> *@
+            }
         </div>
     </div>
 </div>
 
-<section class="py-5 bg-soft-yellow">
+@* <section class="py-5 bg-soft-yellow">
     <div class="container" style="max-width: 1200px;">
         <h2 class="h3 text-center mb-4 text-primary-700">How Runtag.ai helps you</h2>
         <div class="row g-4 align-items-stretch">
@@ -80,7 +97,7 @@
             }
         </div>
     </div>
-</section>
+</section> *@
 
 <section class="py-5 bg-light border-top">
     <div class="container" style="max-width: 1200px;">

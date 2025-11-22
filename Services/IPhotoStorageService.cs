@@ -32,4 +32,25 @@ public interface IPhotoStorageService
     /// <param name="expiresIn">How long the pre-signed URL is valid for.</param>
     /// <returns>A pre-signed GET URL for the object.</returns>
     Task<string> GenerateViewUrlAsync(string objectKey, TimeSpan? expiresIn = null);
+
+    /// <summary>
+    /// Deletes an object from storage.
+    /// </summary>
+    /// <param name="objectKey">The S3 object key to remove.</param>
+    Task DeleteAsync(string objectKey);
+
+    /// <summary>
+    /// Generate a pre-signed URL for uploading a participant selfie. The storage structure is
+    /// participant/selfie/&lt;participant_user_id&gt;/&lt;fileName&gt;.
+    /// </summary>
+    /// <param name="participantUserId">Participant's user id.</param>
+    /// <param name="fileName">Original filename to help with debugging.</param>
+    /// <param name="contentType">Mime type of the file.</param>
+    /// <param name="expiresIn">Optional expiration for the upload URL.</param>
+    /// <returns>Pre-signed upload URL and the generated storage key.</returns>
+    Task<(string UploadUrl, string ObjectKey)> GenerateParticipantSelfieUploadUrlAsync(
+        Guid participantUserId,
+        string fileName,
+        string contentType,
+        TimeSpan? expiresIn = null);
 }
